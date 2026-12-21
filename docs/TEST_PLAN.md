@@ -1,0 +1,105 @@
+# Plano de Testes
+
+> `⚠️ A definir` marca uma decisão em aberto.
+
+## 1. Estratégia
+
+Pirâmide de testes: muitos testes rápidos de regra de negócio, alguns de integração com banco real e poucos de ponta
+a ponta cobrindo os critérios de sucesso do [PRD](PRD.md).
+
+| Nível | O que testa | Ferramenta | Quando roda |
+|---|---|---|---|
+| Unitário | Regras de domínio sem Spring: cálculo de total, troco, custo médio, validação de ISBN, fechamento de caixa | JUnit 5, AssertJ | Sempre (`./mvnw test`) |
+| Repositório | Consultas, restrições do banco, migrações Flyway | `@DataJpaTest` + Testcontainers (PostgreSQL) | Sempre |
+| Web | Rotas, validação de formulário, permissões por perfil, CSRF | `@WebMvcTest` + `spring-security-test` | Sempre |
+| Integração | Fluxos completos com Spring inteiro e banco real (venda → estoque → caixa) | `@SpringBootTest` + Testcontainers | Sempre (`./mvnw verify`) |
+| Ponta a ponta | Os 8 critérios de sucesso no navegador | Playwright for Java | ⚠️ A definir: no CI ou só antes de versão |
+| Arquitetura | Dependências entre módulos (sem ciclos, sem acesso a repositório de outro módulo) | Spring Modulith ou ArchUnit | Sempre |
+| Manual / aceitação | Usabilidade com voluntários reais | Roteiro (seção 5) | Antes de cada versão do piloto |
+
+> ✅ **Validação:** usar **PostgreSQL real via Testcontainers** em vez de H2 é a prática recomendada pelo próprio
+> Spring Boot (`@ServiceConnection`): índices parciais, `timestamptz` e `numeric` se comportam igual à produção.
+
+## 2. Situação Atual e Ajustes Necessários
+
+- O único teste (`LemeApplicationTests.contextLoads`) **deve falhar hoje**: JPA e Flyway estão no `pom.xml` e não há
+  banco configurado.
+- Para corrigir: adicionar ao `pom.xml` `spring-boot-testcontainers` e o módulo PostgreSQL do Testcontainers (escopo
+  `test`), e uma classe de configuração de teste com `@ServiceConnection PostgreSQLContainer`.
+- Adicionar `spring-security-test` quando o Spring Security entrar.
+- Exige Docker na máquina do desenvolvedor e no CI (o GitHub Actions `ubuntu-latest` já tem).
+
+## 3. Metas de Qualidade
+
+- `./mvnw verify` verde é condição para merge (GitHub Actions em todo Pull Request).
+- Cobertura: **sem meta numérica global**; exigir testes para toda regra de negócio de dinheiro e estoque e para
+  toda regra de permissão. ⚠️ **A definir:** medir cobertura com JaCoCo só como informação.
+- Bug corrigido ganha um teste que o reproduz.
+- Testes independentes da ordem e da data/hora atual (injetar `Clock` nos services que usam horário).
+
+## 4. Casos de Teste Prioritários
+
+### Catálogo
+- [ ] Cadastra livro com título, editora e preço; rejeita sem esses campos
+- [ ] Valida ISBN-10 e ISBN-13 (dígito verificador) e converte ISBN-10 para ISBN-13
+- [ ] Rejeita ISBN duplicado
+- [ ] Livro com autor espiritual e médium aparece na busca pelos dois nomes
+- [ ] Livro com movimentação não pode ser excluído, só desativado; desativado não aparece no PDV
+
+### Estoque
+- [ ] Entrada confirmada gera um movimento por item e atualiza o saldo
+- [ ] Entrada em rascunho não altera saldo
+- [ ] Custo médio ponderado correto após duas entradas com custos diferentes
+- [ ] Saldo recalculado a partir dos movimentos é igual ao saldo materializado
+- [ ] Ajuste de inventário sem motivo é rejeitado; voluntário não consegue ajustar
+- [ ] Duas vendas simultâneas do último exemplar: uma conclui, a outra recebe conflito (bloqueio otimista)
+
+### PDV
+- [ ] Não é possível vender sem sessão de caixa aberta
+- [ ] Venda finalizada baixa o estoque de todos os itens na mesma transação
+- [ ] Falha em qualquer item desfaz a venda inteira (nada gravado, estoque intacto)
+- [ ] Total calculado no servidor ignora total adulterado enviado pelo navegador
+- [ ] Pagamento dividido (PIX + dinheiro) com troco calculado corretamente
+- [ ] Troco só é aceito em dinheiro
+- [ ] Mudança de preço do livro não altera vendas antigas
+- [ ] Cancelamento devolve o estoque, guarda motivo e usuário; voluntário não cancela venda de sessão fechada
+
+### Caixa
+- [ ] Não abre segunda sessão para o mesmo caixa
+- [ ] Esperado = fundo + vendas em dinheiro + suprimentos − sangrias; diferença calculada
+- [ ] Sessão fechada não aceita venda, sangria nem alteração
+- [ ] Resumo de fechamento soma por forma de pagamento
+
+### Segurança
+- [ ] Toda rota (exceto login, estáticos e health) redireciona para o login sem autenticação
+- [ ] Cada perfil acessa só o permitido pela matriz de [DESIGN.md](DESIGN.md#25-usuários)
+- [ ] Formulário sem token CSRF é rejeitado
+- [ ] Bloqueio após 5 tentativas de login inválidas
+- [ ] Senha gravada com hash (nunca em texto)
+- [ ] Texto com `<script>` em título de livro é exibido escapado
+
+### Migrações
+- [ ] Todas as migrações aplicam do zero num banco vazio
+- [ ] O Hibernate valida o esquema (`ddl-auto: validate`) sem erro
+
+## 5. Roteiro de Aceitação (critérios de sucesso do PRD)
+
+Executar com um voluntário da livraria piloto, sem ajuda, cronometrando:
+
+1. Entrar com o usuário recebido do administrador e definir a senha
+2. Cadastrar uma obra (ex.: *Nosso Lar*, autor espiritual André Luiz, médium Francisco Cândido Xavier)
+3. Consultar e corrigir o preço desse livro
+4. Registrar a entrada de 10 exemplares
+5. Abrir o caixa com R$ 50,00 de fundo de troco
+6. Vender 2 exemplares, metade em PIX e metade em dinheiro com troco
+7. Fechar o caixa e conferir o resumo (saldo do livro deve ser 8)
+8. Ver o relatório de vendas do dia
+
+Registrar: tempo por etapa, dúvidas, erros cometidos e sugestões. Meta: concluir sem ajuda em até 20 minutos.
+
+## 6. Dados de Teste
+
+- Migração de dados de exemplo só no perfil `dev` (ex.: `db/dev-data/`, carregada por Flyway com `locations`
+  por perfil): editoras, temas e 20 livros espíritas conhecidos.
+- ⚠️ **A definir:** importar a planilha atual da livraria piloto como carga inicial. Isso também é um bom teste
+  da modelagem (casos reais de autoria e consignação).
