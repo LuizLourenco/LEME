@@ -18,11 +18,6 @@ consignações), o que gera falhas de estoque e dificuldade na prestação de co
 ## Público-Alvo
 - Instituições espíritas do Amazonas (público inicial / piloto)
 - Instituições espíritas do Brasil (casas, centros e federações)
-- Estudantes da doutrina espírita
-
-> ⚠️ **A definir:** "estudantes da doutrina" não são usuários de um ERP de livraria. Eles são clientes finais da livraria
-> (compram livros) ou usuários de um futuro catálogo público. Sugestão: manter só as instituições como público-alvo do
-> MVP e mover os estudantes para "Possíveis evoluções".
 
 ### Personas (sugeridas)
 | Persona | Quem é | O que precisa |
@@ -48,7 +43,7 @@ estruturados para apoiar a sustentabilidade financeira da instituição.
 1. Autenticação e Perfis de Voluntários
 2. Painel (Dashboard)
 3. Catálogo Editorial Espírita (Obras, Autores, Médiuns e Coleções)
-4. Cadastros Auxiliares (Editoras, Distribuidoras e Temas)
+4. Cadastros Auxiliares (Editoras, Distribuidoras, Temas e Localização)
 5. Gestão de Estoque e Lotes
 6. Controle de Consignações
 7. Ponto de Venda (PDV) Simplificado
@@ -70,6 +65,20 @@ estruturados para apoiar a sustentabilidade financeira da instituição.
 - Realizar venda no PDV (com baixa automática)
 - Abrir e fechar o caixa
 - Visualizar relatório básico de vendas
+- Preencher o cadastro do livro pelo ISBN (base pública), com edição manual
+- Importar acervo e saldo inicial por planilha CSV
+- Mostrar QR Code PIX no PDV (conferência manual do recebimento)
+- Exportar relatórios em CSV e versão para impressão
+
+
+## Versão 1.1
+
+- Consignação completa: remessa, saldo por consignante, acerto e devolução
+- Inventário com leitor de código de barras e relatório de divergências
+- Estoque mínimo com alerta e lista de reposição por fornecedor
+- Etiquetas com preço, código de barras e localização
+- Relatórios por autor espiritual, médium, tema e curva ABC
+- Reserva e encomenda de livro para um cliente
 
 > ⚠️ **A definir antes de começar o código:**
 > 1. **Cadastro de conta.** Autocadastro aberto é arriscado num sistema que movimenta dinheiro. Prática de mercado:
@@ -146,11 +155,9 @@ O usuário deve ser capaz de:
 > - o fechamento de caixa leva menos de 10 minutos.
 
 
-## Possíveis Evoluções (pós-MVP)
-- Consignações com acerto periódico e relatório por consignante
-- Inventário com contagem por leitor de código de barras
-- Alertas de reposição (estoque mínimo)
-- Busca de dados do livro pelo ISBN em bases públicas
-- Catálogo público para consulta de disponibilidade
-- Múltiplas instituições por instalação (federações)
+## Possíveis Evoluções (sem decisão, ver [PROPOSTAS.md](PROPOSTAS.md))
 - PDV offline para eventos
+- Emissão de NFC-e por serviço emissor
+- Catálogo público para consulta de disponibilidade
+- Clube do livro espírita
+- Múltiplas instituições por instalação (federações)

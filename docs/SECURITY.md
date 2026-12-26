@@ -40,7 +40,7 @@ numa livraria de casa espírita não são ataques sofisticados, e sim:
 
 ## 3. Autorização
 
-- Perfis `ADMIN`, `COORDENADOR`, `VOLUNTARIO`; matriz de permissões em [DESIGN.md](DESIGN.md#25-usuários).
+- Perfis `ADMIN`, `COORDENADOR`, `VOLUNTARIO`; matriz de permissões em [DESIGN.md](DESIGN.md#26-usuários).
 - Toda rota exige autenticação, exceto `/login`, recursos estáticos e `/actuator/health`.
 - Regras por URL no `SecurityFilterChain` **e** por método nos services sensíveis (`@PreAuthorize`), para que a regra
   não dependa só da rota.
@@ -63,6 +63,14 @@ numa livraria de casa espírita não são ataques sofisticados, e sim:
 > ⚠️ **A definir:** política CSP (Content-Security-Policy). Alpine.js na versão padrão usa `eval`; com CSP estrita
 > é preciso o build `@alpinejs/csp`. Decidir junto com a forma de servir o Alpine (ver [ARCHITECTURE.md](ARCHITECTURE.md)).
 
+**Recursos aprovados com cuidado próprio**
+- Importação CSV: limite de tamanho, validação linha a linha no servidor.
+- Exportação CSV: prefixar com `'` células que começam com `=`, `+`, `-` ou `@` (injeção de fórmula em planilha).
+- Consulta por ISBN: URL fixa, só o ISBN validado é enviado, resposta tratada como dado não confiável.
+- Chave PIX: alteração restrita ao `ADMIN` e registrada em log.
+- Reserva: coletar só nome e um contato; apagar os dados após atender ou cancelar
+  (⚠️ **A definir:** prazo de retenção).
+
 ## 5. Segredos e Configuração
 
 - Nenhum segredo no repositório. Configuração por variáveis de ambiente; modelo em `.env.example` (sem valores reais).
@@ -77,7 +85,7 @@ numa livraria de casa espírita não são ataques sofisticados, e sim:
 |---|---|---|---|
 | Nome, login, e-mail | Voluntário | Acesso ao sistema e autoria das operações | Legítimo interesse / execução das atividades |
 | Registros de operações | Voluntário | Auditoria e prestação de contas | Legítimo interesse / obrigação de prestação de contas |
-| Dados de cliente | Cliente | **Não coletar no MVP** | — |
+| Nome e contato de cliente (só na reserva, versão 1.1) | Cliente | Avisar da chegada do livro | Consentimento |
 
 - Coletar o mínimo necessário (não pedir CPF, endereço ou telefone de voluntário sem necessidade).
 - Voluntário desligado: conta desativada; o nome permanece vinculado às operações pela necessidade de auditoria.

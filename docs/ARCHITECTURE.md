@@ -68,9 +68,11 @@ src/main/java/br/org/faknet/leme/
 ├── usuario/                # autenticação, usuários e perfis
 ├── catalogo/               # livros, autores (pessoas), editoras, coleções, temas
 ├── estoque/                # movimentações, saldos, inventário
-├── consignacao/            # consignantes, remessas, acertos (pós-MVP, mas pacote previsto)
+├── consignacao/            # consignantes, remessas, acertos (versão 1.1)
 ├── pdv/                    # vendas e itens de venda
 ├── caixa/                  # sessões de caixa, sangria, suprimento, fechamento
+├── importacao/             # planilha CSV: chama os services de catálogo e estoque
+├── reserva/                # reservas e encomendas (versão 1.1)
 ├── relatorio/              # consultas de leitura para relatórios e dashboard
 └── painel/                 # dashboard
 

@@ -3,7 +3,7 @@
 Contexto curto para quem chega ao projeto (pessoas ou assistentes de IA). Detalhes ficam nos outros documentos; aqui
 só o essencial e o estado atual. **Atualize ao fechar uma decisão ou terminar uma etapa.**
 
-_Última atualização: 2026-12-21_
+_Última atualização: 2026-12-26_
 
 ## Em uma frase
 ERP aberto (AGPL-3.0) para livrarias de casas espíritas: catálogo com autoria espiritual/mediúnica, estoque,
@@ -35,3 +35,6 @@ consignação, PDV e caixa. Piloto no Amazonas.
 ## Histórico
 - 2026-12-14: projeto criado (Spring Initializr), README e PRD iniciais.
 - 2026-12-21: documentação completada (arquitetura, ADRs, modelagem, segurança, plano de testes).
+- 2026-12-26: propostas de evolução em [PROPOSTAS.md](PROPOSTAS.md), aguardando aprovação; público-alvo passa a ser
+  só instituições; "Localização" entra nos cadastros auxiliares.
+- 2026-12-26: P01 a P10 aprovadas (P01–P04 no MVP, P05–P10 na versão 1.1).

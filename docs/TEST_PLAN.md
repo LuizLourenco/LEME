@@ -72,7 +72,7 @@ a ponta cobrindo os critérios de sucesso do [PRD](PRD.md).
 
 ### Segurança
 - [ ] Toda rota (exceto login, estáticos e health) redireciona para o login sem autenticação
-- [ ] Cada perfil acessa só o permitido pela matriz de [DESIGN.md](DESIGN.md#25-usuários)
+- [ ] Cada perfil acessa só o permitido pela matriz de [DESIGN.md](DESIGN.md#26-usuários)
 - [ ] Formulário sem token CSRF é rejeitado
 - [ ] Bloqueio após 5 tentativas de login inválidas
 - [ ] Senha gravada com hash (nunca em texto)
@@ -81,6 +81,14 @@ a ponta cobrindo os critérios de sucesso do [PRD](PRD.md).
 ### Migrações
 - [ ] Todas as migrações aplicam do zero num banco vazio
 - [ ] O Hibernate valida o esquema (`ddl-auto: validate`) sem erro
+
+### Recursos aprovados (P01 a P04)
+- [ ] Falha ou demora na consulta de ISBN não impede o cadastro manual
+- [ ] CSV com linha inválida mostra o erro e não grava nada; reimportar não duplica livros
+- [ ] BR Code PIX tem valor e CRC16 corretos
+- [ ] CSV exportado neutraliza células que começam com `=`, `+`, `-` ou `@`
+
+Os casos das propostas P05 a P10 são escritos ao iniciar a versão 1.1.
 
 ## 5. Roteiro de Aceitação (critérios de sucesso do PRD)
 

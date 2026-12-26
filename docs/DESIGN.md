@@ -18,6 +18,7 @@ Usar estes termos no código, no banco e na interface, sempre os mesmos.
 | **Pessoa** | Quem contribui para um livro: autor espiritual, médium, autor, organizador, tradutor |
 | **Contribuição** | Ligação entre livro e pessoa com o papel dela (ex.: Chico Xavier como **médium**) |
 | **Editora** | Quem publica o livro (atributo do catálogo) |
+| **Localização** | Onde o livro fica na livraria (estante, prateleira, depósito) |
 | **Fornecedor** | De quem a livraria recebe livros: editora, distribuidora ou federação |
 | **Consignação** | Livro recebido sem pagamento antecipado; paga-se só o que for vendido, no acerto |
 | **Acerto** | Fechamento periódico com o consignante: vendidos são pagos, sobras podem ser devolvidas |
@@ -41,6 +42,7 @@ erDiagram
     LIVRO ||--o{ CONTRIBUICAO : tem
     PESSOA ||--o{ CONTRIBUICAO : faz
     LIVRO }o--o{ TEMA : "classificado em"
+    LIVRO }o--o| LOCALIZACAO : "guardado em"
     COLECAO }o--o| EDITORA : "de"
 
     LIVRO {
@@ -81,6 +83,10 @@ erDiagram
         bigint id PK
         varchar nome UK
     }
+    LOCALIZACAO {
+        bigint id PK
+        varchar nome UK "ex.: Estante A, prateleira 2"
+    }
 ```
 
 **Regras**
@@ -88,6 +94,10 @@ erDiagram
 - ISBN, quando informado, é validado (dígito verificador do ISBN-10/13) e convertido para ISBN-13; é único.
 - Livro com movimentação **não é excluído**: é desativado (`ativo = false`) e some do PDV.
 - Mudança de preço vale para vendas futuras; a venda guarda o preço praticado (ver 2.3).
+- Localização é opcional, uma por livro, e aparece na busca do catálogo e do PDV.
+
+> ⚠️ **A definir:** um livro pode ficar em mais de um lugar (balcão e depósito), com saldo por local? Sugestão: não no
+> MVP; uma localização principal, apenas informativa.
 
 > ✅ **Validação (autoria):** o mercado editorial representa autoria como **pessoa + papel** (padrão ONIX, usado por
 > editoras e distribuidoras, com papéis como "autor", "tradutor", "organizador"). Modelar `CONTRIBUICAO` com papel
@@ -160,7 +170,7 @@ erDiagram
 ```
 
 **Tipos de movimento:** `ENTRADA_COMPRA`, `ENTRADA_CONSIGNACAO`, `ENTRADA_DOACAO`, `SAIDA_VENDA`, `ESTORNO_VENDA`,
-`AJUSTE_INVENTARIO`, `DEVOLUCAO_FORNECEDOR`, `PERDA_AVARIA`, `SAIDA_DOACAO`.
+`AJUSTE_INVENTARIO`, `DEVOLUCAO_FORNECEDOR`, `PERDA_AVARIA`, `SAIDA_DOACAO`, `SALDO_INICIAL` (importação).
 
 **Regras**
 - Movimento é **imutável** (sem `UPDATE`/`DELETE`); erro se corrige com movimento inverso (ADR-008).
@@ -269,14 +279,37 @@ erDiagram
 > ⚠️ **A definir:** identificar o cliente na venda (nome, telefone)? Não é necessário para o MVP e traz obrigações
 > da LGPD. Sugestão: não coletar.
 
-### 2.4 Consignação (pós-MVP, modelagem prevista)
+### 2.4 Consignação (versão 1.1)
 
 - A entrada com modalidade `CONSIGNACAO` cria saldo `CONSIGNADO` do fornecedor.
 - **Acerto** por consignante e período: quantidade vendida × custo combinado = valor a pagar; sobras podem ser
   devolvidas (`DEVOLUCAO_FORNECEDOR`) ou mantidas.
 - Entidades previstas: `ACERTO_CONSIGNACAO` (consignante, período, valor, status) e `ITEM_ACERTO`.
 
-### 2.5 Usuários
+### 2.5 Recursos aprovados (ver [PROPOSTAS.md](PROPOSTAS.md))
+
+**MVP**
+- **Busca por ISBN (P01):** o servidor consulta a base pública (ex.: BrasilAPI) e apenas sugere os dados; o voluntário
+  confere antes de salvar. Com tempo limite curto; se a consulta falhar, o cadastro manual segue normalmente.
+- **Importação CSV (P02):** pré-visualização com erros por linha; só grava após confirmação, numa única transação.
+  Cria os livros e um movimento `SALDO_INICIAL` por livro. ISBN já existente não é duplicado.
+- **PIX (P03):** QR Code estático (BR Code) gerado com a chave da instituição e o valor da venda. A chave é cadastrada
+  só pelo `ADMIN`. O sistema **não confirma** o recebimento: o operador confere antes de finalizar.
+- **Exportação (P04):** CSV e página de impressão para os relatórios de vendas e de fechamento de caixa.
+
+**Versão 1.1**
+- **Inventário (P06):** `INVENTARIO` (início, fim, status) e `ITEM_INVENTARIO` (livro, quantidade do sistema,
+  quantidade contada). Ao confirmar, cada divergência vira um `AJUSTE_INVENTARIO`.
+- **Reposição (P07):** livros com saldo abaixo de `estoque_minimo`, agrupados pelo fornecedor da última entrada.
+- **Etiquetas (P08):** preço, código de barras e localização. Livro sem ISBN recebe EAN-13 interno (prefixo `2`,
+  reservado para uso em loja).
+- **Relatórios (P09):** vendas por autor espiritual, médium, tema e curva ABC; só consultas, sem tabelas novas.
+- **Reserva (P10):** `RESERVA` (livro, nome, contato, quantidade, status `ABERTA`, `ATENDIDA`, `CANCELADA`). Não
+  altera o saldo.
+
+> ⚠️ **A definir:** reserva exige pagamento antecipado ou sinal? Sugestão: não.
+
+### 2.6 Usuários
 
 | Campo | Observação |
 |---|---|
