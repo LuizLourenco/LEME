@@ -1,0 +1,25 @@
+@import "tailwindcss" source(none);
+@source "../resources/templates";
+
+/* Paleta "Papel & Tinta" (docs/DESIGN.md) */
+@theme {
+  --color-papel: #F9F8F6;
+  --color-primaria: #1E3A5F;
+  --color-secundaria: #C86D51;
+  --color-texto: #22252A;
+  --color-texto-suave: #5C6470;
+  --color-linho: #E2DFD9;
+  --color-sucesso: #2E7D32;
+  --color-alerta: #D97706;
+  --color-erro: #C62828;
+  --color-info: #0284C7;
+  /* texto pequeno sobre fundo claro */
+  --color-link: #A8543A;
+  --color-alerta-texto: #B45309;
+  --color-info-texto: #0369A1;
+}
+
+[x-cloak] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--color-info-texto); outline-offset: 2px; }
+nav :focus-visible { outline-color: white; }

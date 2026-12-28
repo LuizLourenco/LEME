@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo do PDV · LEME</title>
+<style>
+  body{margin:0;font:18px/1.4 system-ui,sans-serif;background:#F9F8F6;color:#22252A}
+  header{background:#1E3A5F;color:#fff;padding:12px 24px;display:flex;justify-content:space-between;align-items:center}
+  main{max-width:900px;margin:auto;padding:24px}
+  section{background:#fff;border:1px solid #E2DFD9;border-radius:8px;padding:16px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse} td,th{border-bottom:1px solid #E2DFD9;padding:8px;text-align:left}
+  .v{text-align:right} label{display:block;color:#5C6470;margin:8px 0 4px}
+  input,select{font:inherit;padding:10px;border:1px solid #5C6470;border-radius:6px;width:100%;box-sizing:border-box}
+  button{font:inherit;padding:10px 18px;border-radius:6px;border:1px solid #1E3A5F;background:#1E3A5F;color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:#1E3A5F} .total{font-size:32px;font-weight:700;text-align:right}
+  #msg{font-weight:600;min-height:1.4em} :focus-visible{outline:3px solid #0369A1;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><strong>LEME · Balcão (protótipo)</strong><button class="sec" id="irFechar">Fechar caixa</button></header>
+<main>
+  <p id="msg" role="status"></p>
+  <div id="venda">
+    <section>
+      <label for="busca">Bipe ou digite o título e tecle Enter</label>
+      <input id="busca" list="itens" autocomplete="off" autofocus>
+      <datalist id="itens"></datalist>
+    </section>
+    <section>
+      <table><thead><tr><th>Item</th><th>Qtd</th><th class="v">Total</th><th></th></tr></thead><tbody id="carrinho"></tbody></table>
+      <p class="total">Total: <span id="total"></span></p>
+    </section>
+    <section>
+      <label for="forma">Forma de pagamento</label>
+      <select id="forma"><option>Dinheiro</option><option>PIX</option><option>Débito</option><option>Crédito</option></select>
+      <label for="valor">Valor recebido (R$)</label>
+      <input id="valor" inputmode="decimal">
+      <p><button class="sec" id="add">Adicionar pagamento</button> <button id="fim">Finalizar venda (F2)</button></p>
+      <ul id="pagos"></ul>
+      <p id="falta"></p>
+    </section>
+  </div>
+  <div id="fechar" hidden>
+    <section>
+      <label for="contado">Conte o dinheiro da gaveta e digite o total (R$)</label>
+      <input id="contado" inputmode="decimal">
+      <p><button id="conf">Confirmar fechamento</button> <button class="sec" id="voltar">Voltar</button></p>
+      <p id="resumo"></p>
+    </section>
+  </div>
+</main>
+<script>
+// Valores em centavos. Protótipo descartável: nada é gravado.
+const itens = {'Nosso Lar':4500,'O Evangelho Segundo o Espiritismo':3500,'O Livro dos Espíritos':4000,'Revista (exemplo) nº 125':1500};
+const FUNDO = 5000;
+let cart = {}, pagos = [], dinheiroNoCaixa = 0;
+const $ = id => document.getElementById(id);
+const rs = c => (c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const cent = t => Math.round(Number(t.replace(/\./g,'').replace(',','.'))*100) || 0;
+const total = () => Object.entries(cart).reduce((s,[n,q]) => s + itens[n]*q, 0);
+const pago = () => pagos.reduce((s,p) => s + p.v, 0);
+for (const n in itens) $('itens').append(new Option(n));
+function el(tag, texto, classe){ const e=document.createElement(tag); e.textContent=texto; if(classe) e.className=classe; return e; }
+function desenha(){
+  $('carrinho').replaceChildren(...Object.entries(cart).map(([n,q]) => {
+    const tr = document.createElement('tr'), b = el('button','Remover','sec'), td = document.createElement('td');
+    b.onclick = () => { delete cart[n]; desenha(); };
+    td.append(b); tr.append(el('td',n), el('td',q), el('td',rs(itens[n]*q),'v'), td); return tr;
+  }));
+  $('total').textContent = rs(total());
+  $('pagos').replaceChildren(...pagos.map(p => el('li', p.f+': '+rs(p.v))));
+  const d = total() - pago();
+  $('falta').textContent = !total() ? '' : d > 0 ? 'Falta receber '+rs(d) : 'Troco: '+rs(-d);
+}
+$('busca').onkeydown = e => {
+  if (e.key !== 'Enter') return;
+  const n = Object.keys(itens).find(k => k.toLowerCase().startsWith(e.target.value.toLowerCase()) && e.target.value);
+  if (!n) { $('msg').textContent = 'Item não encontrado: confira o título.'; return; }
+  cart[n] = (cart[n]||0) + 1; e.target.value = ''; $('msg').textContent = n+' adicionado.'; desenha();
+};
+$('add').onclick = () => {
+  const f = $('forma').value, falta = total() - pago(), v = cent($('valor').value) || falta;
+  if (v <= 0 || falta <= 0) return;
+  if (f !== 'Dinheiro' && v > falta) { $('msg').textContent = 'PIX e cartão não podem passar do que falta.'; return; }
+  pagos.push({f,v}); $('valor').value = ''; desenha();
+};
+$('fim').onclick = () => {
+  if (!total() || pago() < total()) { $('msg').textContent = 'Adicione os itens e o pagamento antes de finalizar.'; return; }
+  const troco = pago() - total();
+  dinheiroNoCaixa += pagos.filter(p => p.f==='Dinheiro').reduce((s,p)=>s+p.v,0) - troco;
+  $('msg').textContent = 'Venda finalizada. Troco: '+rs(troco)+' (documento sem valor fiscal)';
+  cart = {}; pagos = []; desenha(); $('busca').focus();
+};
+document.onkeydown = e => { if (e.key === 'F2') { e.preventDefault(); $('fim').click(); } };
+const tela = f => { $('venda').hidden = f; $('fechar').hidden = !f; $('msg').textContent=''; $('resumo').textContent=''; };
+$('irFechar').onclick = () => tela(true);
+$('voltar').onclick = () => tela(false);
+$('conf').onclick = () => {
+  if (!confirm('Fechar o caixa? Depois não dá para alterar.')) return;
+  const esp = FUNDO + dinheiroNoCaixa, c = cent($('contado').value);
+  $('resumo').textContent = 'Esperado: '+rs(esp)+' · Contado: '+rs(c)+' · Diferença: '+rs(c-esp);
+};
+desenha();
+</script>
+</body>
+</html>

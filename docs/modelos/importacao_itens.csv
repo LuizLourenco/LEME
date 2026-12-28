@@ -1,0 +1,3 @@
+﻿tipo;titulo;obra;autor_espiritual;medium;autor;editora;isbn;issn;codigo_barras;edicao;preco_capa;desconto_maximo;tema;localizacao;quantidade;custo_unitario;consignante
+LIVRO;Exemplo de livro (apague esta linha);Exemplo de obra;Autor espiritual exemplo;Médium exemplo;;Editora exemplo;9780000000002;;9780000000002;1;50,00;10;Romance espírita;Estante A;3;30,00;
+REVISTA;Exemplo de revista (apague esta linha);;;;;;;0000-0000;;125;15,00;0;;Balcão;5;9,00;
