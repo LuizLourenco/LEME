@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <button th:fragment="botao(rotulo)" type="button" th:text="${rotulo}"
+          class="rounded bg-primaria px-4 py-2 font-semibold text-white hover:opacity-90">Ação</button>
+
+  <label th:fragment="campo(nome, rotulo)" class="block">
+    <span class="mb-1 block text-sm text-texto-suave" th:text="${rotulo}">Rótulo</span>
+    <input th:name="${nome}" th:id="${nome}" class="w-full rounded border border-texto-suave bg-white px-3 py-2">
+  </label>
+
+  <table th:fragment="tabela(colunas, linhas)" class="w-full border border-linho bg-white text-left">
+    <thead>
+      <tr><th th:each="c : ${colunas}" scope="col" th:text="${c}" class="border-b border-linho px-3 py-2 text-sm text-texto-suave"></th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="l : ${linhas}"><td th:each="v : ${l}" th:text="${v}" class="border-b border-linho px-3 py-2"></td></tr>
+    </tbody>
+  </table>
+
+  <!-- tipo: sucesso | alerta | erro | info; o texto sempre diz o estado, a cor não é o único sinal -->
+  <p th:fragment="alerta(tipo, mensagem)" role="alert" th:text="${mensagem}" class="rounded border-l-4 bg-white px-4 py-3"
+     th:classappend="${tipo == 'sucesso'} ? 'border-sucesso text-sucesso' : (${tipo == 'alerta'} ? 'border-alerta text-alerta-texto' : (${tipo == 'erro'} ? 'border-erro text-erro' : 'border-info text-info-texto'))">Mensagem</p>
+</body>
+</html>

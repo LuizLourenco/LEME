@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: pagina('Guia de componentes', ~{::#conteudo})}">
+<body>
+  <div id="conteudo" class="max-w-2xl space-y-4">
+    <button th:replace="~{fragments/componentes :: botao('Finalizar venda')}"></button>
+    <label th:replace="~{fragments/componentes :: campo('titulo', 'Título do livro')}"></label>
+    <table th:replace="~{fragments/componentes :: tabela(${ {'Livro', 'Estoque'} }, ${ { {'Exemplo de livro', '3'} } })}"></table>
+    <p th:replace="~{fragments/componentes :: alerta('sucesso', 'Sucesso: venda registrada.')}"></p>
+    <p th:replace="~{fragments/componentes :: alerta('alerta', 'Atenção: estoque baixo.')}"></p>
+    <p th:replace="~{fragments/componentes :: alerta('erro', 'Erro: ISBN inválido, confira os 13 dígitos.')}"></p>
+    <p th:replace="~{fragments/componentes :: alerta('info', 'Informação: caixa aberto.')}"></p>
+    <div x-data="alternar">
+      <button type="button" class="text-link underline" x-on:click="trocar">Testar interatividade</button>
+      <p x-show="aberto" x-cloak>Alpine.js funcionando.</p>
+    </div>
+  </div>
+</body>
+</html>

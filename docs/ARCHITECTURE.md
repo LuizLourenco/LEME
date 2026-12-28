@@ -39,11 +39,11 @@ PostgreSQL  ◄── Flyway (migrações versionadas)
 | Interatividade | htmx e Alpine.js (build CSP) | ✅ definido (ADR-012) |
 | Estilização | Tailwind CSS | ✅ definido, CLI standalone (ADR-004) |
 | Persistência | Spring Data JPA (Hibernate) | ✅ definido |
-| Histórico de alterações | Hibernate Envers (tabelas criadas por Flyway) | ⚠️ falta adicionar ao `pom.xml` |
+| Histórico de alterações | Hibernate Envers (tabelas criadas por Flyway) | ✅ no `pom.xml` |
 | Banco | PostgreSQL 17 | ✅ definido (ADR-012) |
 | Migrações | Flyway | ✅ definido |
 | Validação | Jakarta Bean Validation | ✅ definido |
-| Autenticação | Spring Security (login por formulário, sessão) | ⚠️ falta adicionar ao `pom.xml` (ADR-005) |
+| Autenticação | Spring Security (login por formulário, sessão) | ✅ no `pom.xml` (ADR-005) |
 | Testes | JUnit 5, Spring Boot Test, Testcontainers | ⚠️ falta adicionar Testcontainers (ver [TEST_PLAN.md](TEST_PLAN.md)) |
 | Build | Maven Wrapper | ✅ definido |
 | Implantação | Docker Compose (app + PostgreSQL) | ✅ definido (ADR-006) |
@@ -163,7 +163,7 @@ A manutenção é do desenvolvedor do projeto (ADR-006).
 
 **Eventos sem internet:** o mesmo sistema roda num servidor local, numa rede montada no evento.
 
-> No piloto: `Dockerfile` (ou imagem gerada por `./mvnw spring-boot:build-image`), `docker-compose.yml` com
+> No piloto: `Dockerfile` (ou imagem gerada por `./mvnw spring-boot:build-image`), `compose.yaml` com
 > app e PostgreSQL, HTTPS por proxy reverso (Caddy ou Nginx) e backup diário com `pg_dump` fora da máquina.
 
 
@@ -191,6 +191,6 @@ Kuma em **outra** máquina. Prometheus e Grafana são mais do que este porte pre
 
 | Perfil | Uso | Banco |
 |---|---|---|
-| `dev` | desenvolvimento local | PostgreSQL em Docker (ver [GUIA_DEV.md](GUIA_DEV.md); `docker-compose.yml` a criar) |
+| `dev` | desenvolvimento local | PostgreSQL em Docker (ver [GUIA_DEV.md](GUIA_DEV.md)) |
 | `test` | testes automatizados | Testcontainers |
 | `prod` | produção | variáveis de ambiente |

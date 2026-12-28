@@ -10,7 +10,7 @@ ERP aberto (AGPL-3.0) para livrarias de casas espíritas: catálogo com autoria 
 consignação, PDV e caixa. Piloto no Amazonas.
 
 ## Estado atual
-- Projeto Spring Boot recém-criado: só `LemeApplication` e o teste `contextLoads` (deve falhar por falta de banco).
+- Projeto Spring Boot com a fundação da Fase 0; os módulos de negócio ainda não foram criados.
 - Documentação de produto, arquitetura, modelagem, segurança e testes escrita em `docs/`, com decisões em aberto
   marcadas com `⚠️ A definir`.
 - Nenhuma migração, entidade ou tela ainda.
@@ -44,4 +44,5 @@ modelo de aviso de privacidade foi aprovado. Próximo passo: Fase 0 do [TASKS](.
   nota; monitoramento proposto (ADR-013).
 - 2026-12-28: aprovados o monitoramento (ADR-013) e as metas não funcionais; NFC-e confirmada como requisito legal,
   logo após o MVP.
+- 2026-12-28: fundação da Fase 0 (compose, dependências, CI, layout e componentes) no branch `feat/fase-0`.
 - 2026-12-28: contador orientou piloto com PDV Não Fiscal; LGPD (encarregado e aviso) aprovada.

@@ -34,3 +34,6 @@ build/
 
 ### Segredos ###
 .env
+
+### Ferramentas baixadas ###
+.tools/

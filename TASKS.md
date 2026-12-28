@@ -5,13 +5,15 @@ Detalhes em [docs/PRD.md](docs/PRD.md) e [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Fase 0 — Decisões e fundação
 - [x] Responder os itens `⚠️ A definir` que bloqueiam o MVP
-- [ ] Validar a modelagem com o coordenador da livraria piloto (autoria, consignação, formas de pagamento)
+- [ ] Validar a modelagem com o coordenador da livraria piloto (autoria, consignação, formas de pagamento) — [roteiro](docs/validacao/COORDENADOR.md)
+- [ ] Testar o protótipo do PDV com 2–3 voluntários — [roteiro](docs/validacao/PROTOTIPO.md)
+- [ ] Coletar os dados atuais na [planilha modelo](docs/modelos/importacao_itens.csv)
 - [x] Commitar o esqueleto do projeto (`pom.xml`, `src/`, `mvnw`, `.gitignore`)
-- [ ] Configurar datasource por variáveis de ambiente e `docker-compose.yml` com PostgreSQL para dev
-- [ ] Adicionar Testcontainers e fazer o `contextLoads` passar
-- [ ] GitHub Actions rodando `./mvnw verify` em todo Pull Request
-- [ ] Layout base Thymeleaf, Alpine.js e CSS servidos localmente (ADR-004)
-- [ ] Guia mínimo de componentes (botão, campo, tabela, alerta) com a paleta "Papel & Tinta"
+- [x] Configurar datasource por variáveis de ambiente e `compose.yaml` com PostgreSQL para dev
+- [x] Adicionar Testcontainers e fazer o `contextLoads` passar
+- [ ] GitHub Actions rodando `./mvnw verify` em todo Pull Request (configurado; falta ver rodar no primeiro PR)
+- [x] Layout base Thymeleaf, Alpine.js e CSS servidos localmente (ADR-004)
+- [x] Guia mínimo de componentes (botão, campo, tabela, alerta) com a paleta "Papel & Tinta"
 
 ## Fase 1 — Acesso
 - [ ] Spring Security: login, logout, sessão, CSRF
