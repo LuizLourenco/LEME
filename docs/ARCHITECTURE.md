@@ -44,10 +44,10 @@ PostgreSQL  ◄── Flyway (migrações versionadas)
 | Migrações | Flyway | ✅ definido |
 | Validação | Jakarta Bean Validation | ✅ definido |
 | Autenticação | Spring Security (login por formulário, sessão) | ✅ no `pom.xml` (ADR-005) |
-| Testes | JUnit 5, Spring Boot Test, Testcontainers | ⚠️ falta adicionar Testcontainers (ver [TEST_PLAN.md](TEST_PLAN.md)) |
+| Testes | JUnit 5, Spring Boot Test, Testcontainers | ✅ configurado (ver [TEST_PLAN.md](TEST_PLAN.md)) |
 | Build | Maven Wrapper | ✅ definido |
 | Implantação | Docker Compose (app + PostgreSQL) | ✅ definido (ADR-006) |
-| CI | GitHub Actions (`./mvnw verify`) | ⚠️ A criar |
+| CI | GitHub Actions (`./mvnw verify`) | ✅ configurado |
 
 > ⚠️ **Lombok:** está no projeto. Recomenda-se usar só em entidades (`@Getter`, `@Setter`) e preferir `record` do Java
 > para DTOs e formulários. Evitar `@Data` em entidades JPA, porque o `equals`/`hashCode` gerado quebra com proxies
