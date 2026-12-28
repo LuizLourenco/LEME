@@ -11,7 +11,7 @@ Detalhes em [docs/PRD.md](docs/PRD.md) e [docs/DESIGN.md](docs/DESIGN.md).
 - [x] Commitar o esqueleto do projeto (`pom.xml`, `src/`, `mvnw`, `.gitignore`)
 - [x] Configurar datasource por variáveis de ambiente e `compose.yaml` com PostgreSQL para dev
 - [x] Adicionar Testcontainers e fazer o `contextLoads` passar
-- [ ] GitHub Actions rodando `./mvnw verify` em todo Pull Request (configurado; falta ver rodar no primeiro PR)
+- [ ] GitHub Actions rodando `./mvnw verify` em todo Pull Request
 - [x] Layout base Thymeleaf, Alpine.js e CSS servidos localmente (ADR-004)
 - [x] Guia mínimo de componentes (botão, campo, tabela, alerta) com a paleta "Papel & Tinta"
 
