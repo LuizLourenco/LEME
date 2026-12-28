@@ -1,7 +1,7 @@
 # Propostas de Evolução
 
 Ideias para aproximar o LEME dos sistemas de livraria do mercado. **Nada aqui faz parte do escopo até ser aprovado.**
-**P01 a P10 aprovadas em 2026-12-26**: P01 a P04 no MVP, P05 a P10 na versão 1.1. P11 a P15 seguem sem decisão.
+**P01 a P10 aprovadas em 2026-12-26**: P01 a P04 no MVP, P05 a P10 na versão 1.1. Em 2026-12-28, P11 foi adiada e P12 aprovada (sem fase); P13 a P15 seguem sem decisão.
 Para aprovar, preencha a coluna **Decisão** (`Aprovada`, `Rejeitada`, `Adiar`). O que for aprovado vai para o
 [PRD](PRD.md), o [DESIGN](DESIGN.md) e o [TASKS](../TASKS.md).
 
@@ -48,8 +48,8 @@ Esforço: **P** (dias), **M** (1 a 2 semanas), **G** (mais de 2 semanas) de trab
 
 | ID | Proposta | Observação | Esforço | Decisão |
 |---|---|---|:-:|---|
-| P11 | PDV offline para feiras e seminários | Muda a arquitetura (PWA e sincronização) | G | |
-| P12 | Emissão de NFC-e por um serviço emissor | Depende do parecer do contador | G | |
+| P11 | PDV offline para feiras e seminários | Eventos usam servidor local em rede própria | G | Adiar |
+| P12 | Emissão de NFC-e por um serviço emissor | PDV Fiscal; fase depende do contador | G | Aprovada |
 | P13 | Catálogo público só para consulta | Não é loja online | M | |
 | P14 | Clube do livro espírita: assinantes, título do mês e cobrança registrada | Recorrência para a casa; confirmar se o piloto tem clube | G | |
 | P15 | Várias instituições por instalação (federações) | Revê a ADR-007 | G | |

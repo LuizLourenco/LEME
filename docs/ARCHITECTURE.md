@@ -36,16 +36,17 @@ PostgreSQL  ◄── Flyway (migrações versionadas)
 | Linguagem | Java 25 (LTS) | ✅ definido (`pom.xml`) |
 | Framework | Spring Boot 4.2 (Spring MVC) | ✅ definido |
 | Views | Thymeleaf + Layout por fragmentos | ✅ definido |
-| Interatividade | Alpine.js | ✅ definido |
-| Estilização | Tailwind CSS | ⚠️ A definir (ADR-004) |
+| Interatividade | htmx e Alpine.js (build CSP) | ✅ definido (ADR-012) |
+| Estilização | Tailwind CSS | ✅ definido, CLI standalone (ADR-004) |
 | Persistência | Spring Data JPA (Hibernate) | ✅ definido |
-| Banco | PostgreSQL 17+ | ✅ definido (versão a confirmar) |
+| Histórico de alterações | Hibernate Envers (tabelas criadas por Flyway) | ⚠️ falta adicionar ao `pom.xml` |
+| Banco | PostgreSQL 17 | ✅ definido (ADR-012) |
 | Migrações | Flyway | ✅ definido |
 | Validação | Jakarta Bean Validation | ✅ definido |
 | Autenticação | Spring Security (login por formulário, sessão) | ⚠️ falta adicionar ao `pom.xml` (ADR-005) |
 | Testes | JUnit 5, Spring Boot Test, Testcontainers | ⚠️ falta adicionar Testcontainers (ver [TEST_PLAN.md](TEST_PLAN.md)) |
 | Build | Maven Wrapper | ✅ definido |
-| Implantação | Docker Compose (app + PostgreSQL) | ⚠️ A definir (ADR-006) |
+| Implantação | Docker Compose (app + PostgreSQL) | ✅ definido (ADR-006) |
 | CI | GitHub Actions (`./mvnw verify`) | ⚠️ A criar |
 
 > ⚠️ **Lombok:** está no projeto. Recomenda-se usar só em entidades (`@Getter`, `@Setter`) e preferir `record` do Java
@@ -66,12 +67,14 @@ src/main/java/br/org/faknet/leme/
 │   ├── web/                # tratamento global de erros, layout, mensagens flash
 │   └── config/             # configurações transversais (Security, Jackson, i18n)
 ├── usuario/                # autenticação, usuários e perfis
-├── catalogo/               # livros, autores (pessoas), editoras, coleções, temas
+├── catalogo/               # obras, livros, pessoas, editoras, coleções, temas
 ├── estoque/                # movimentações, saldos, inventário
 ├── consignacao/            # consignantes, remessas, acertos (versão 1.1)
 ├── pdv/                    # vendas e itens de venda
 ├── caixa/                  # sessões de caixa, sangria, suprimento, fechamento
-├── importacao/             # planilha CSV: chama os services de catálogo e estoque
+├── importacao/             # planilha CSV e XML de NF-e: chama os services de catálogo e estoque
+├── configuracao/           # preferências e dados da instituição
+├── backup/                 # backup, restauração e modo somente leitura
 ├── reserva/                # reservas e encomendas (versão 1.1)
 ├── relatorio/              # consultas de leitura para relatórios e dashboard
 └── painel/                 # dashboard
@@ -118,9 +121,7 @@ src/main/resources/
 10. **Autorização no servidor.** Esconder um botão não é controle de acesso; toda rota é protegida pelo Spring Security.
 11. **Configuração por variáveis de ambiente** (12-factor). Nenhuma senha no repositório; ver `.env.example`.
 
-> ⚠️ **A definir:** verificar as regras 4 e 5 automaticamente. Opções: **Spring Modulith** (verifica dependências entre
-> pacotes e gera documentação dos módulos) ou **ArchUnit** (testes de arquitetura). Sugestão: Spring Modulith, que
-> encaixa na organização por funcionalidade acima.
+As regras 4 e 5 são verificadas por testes com **Spring Modulith** (ADR-012).
 
 
 ## Frontend
@@ -130,13 +131,8 @@ src/main/resources/
 - No PDV, a busca de livro chama um endpoint que devolve JSON (ou um fragmento HTML), sem recarregar a página.
 - Leitor de código de barras USB funciona como teclado: o campo de busca do PDV fica sempre focado e aceita Enter.
 
-> ⚠️ **A definir:** avaliar **htmx** junto com Alpine.js. O htmx troca trechos da página por fragmentos Thymeleaf
-> devolvidos pelo servidor, o que mantém a regra no backend e reduz JavaScript. É uma combinação comum
-> (Spring + Thymeleaf + htmx + Alpine).
-
-> ⚠️ **A definir:** como servir o Alpine.js e o Tailwind sem depender de CDN em produção (rede da casa pode ser
-> instável). Opções: WebJars no Maven ou arquivos versionados em `static/`; Tailwind via CLI standalone ou
-> `frontend-maven-plugin` (ver ADR-004).
+- **htmx** troca trechos da página por fragmentos Thymeleaf do servidor; Alpine.js cuida do estado local.
+- htmx e Alpine.js são arquivos versionados em `static/`, sem CDN. O CSS do Tailwind é gerado no build (ADR-004).
 
 
 ## Persistência
@@ -152,31 +148,49 @@ src/main/resources/
 ## Autenticação
 
 Ver [SECURITY.md](SECURITY.md). Resumo: Spring Security com login por formulário, sessão no servidor, senha com hash
-BCrypt (ou Argon2), proteção CSRF ativa e perfis `ADMIN`, `COORDENADOR` e `VOLUNTARIO`.
+BCrypt (ou Argon2), proteção CSRF ativa e perfis `ADMIN`, `COORDENADOR`, `CAIXA` e `VOLUNTARIO` com permissões
+configuráveis (ADR-011).
 
 
 ## Implantação
 
-> ⚠️ **A definir (ADR-006):** onde roda a instalação piloto. Opções típicas para uma casa espírita:
-> 1. **VPS barata** (1 vCPU, 1 a 2 GB de RAM) com Docker Compose: acesso de qualquer lugar, exige alguém que mantenha.
-> 2. **Computador da própria livraria** na rede local: custo zero, mas backup e disponibilidade dependem da casa.
-> 3. **Servidor da federação** atendendo várias casas (exige multi-inquilino; ver ADR-007).
->
-> Em qualquer opção: `Dockerfile` (ou imagem gerada por `./mvnw spring-boot:build-image`), `docker-compose.yml` com
+| Ambiente | Onde | Como |
+|---|---|---|
+| Desenvolvimento | Máquina local | Perfil `dev` ([GUIA_DEV.md](GUIA_DEV.md)) |
+| Piloto | VPS | Docker Compose, perfil `prod` |
+
+A manutenção é do desenvolvedor do projeto (ADR-006).
+
+**Eventos sem internet:** o mesmo sistema roda num servidor local, numa rede montada no evento.
+
+> No piloto: `Dockerfile` (ou imagem gerada por `./mvnw spring-boot:build-image`), `docker-compose.yml` com
 > app e PostgreSQL, HTTPS por proxy reverso (Caddy ou Nginx) e backup diário com `pg_dump` fora da máquina.
 
 
 ## Observabilidade
 
-- Spring Boot Actuator com `health` exposto (para o Docker e o proxy); demais endpoints protegidos.
-- Logs estruturados no console (o Spring Boot já suporta formato JSON), sem dados pessoais nem senhas.
-- ⚠️ **A definir:** quem recebe alerta quando o sistema cai ou o backup falha.
+- Spring Boot Actuator com `health` exposto (para o Docker e o monitor); demais endpoints protegidos.
+- Logs estruturados no console, sem dados pessoais nem senhas.
+- Tela **Situação do sistema** (`ADMIN`): banco, espaço em disco e último backup; aviso ao entrar se o backup atrasou.
+- Containers com `restart: unless-stopped`, para voltar sozinhos após falha ou reinício da máquina.
+
+**Quem avisa quando algo para** (ADR-013)
+
+| Falha | VPS | Servidor local |
+|---|---|---|
+| Sistema fora do ar | Monitor externo consulta `/actuator/health` e envia e-mail | Quem está usando percebe na hora; a máquina religa o sistema sozinha |
+| Backup não feito | O backup avisa um serviço de "batimento"; sem aviso no prazo, ele envia e-mail | Aviso na tela; e-mail quando houver internet |
+| Disco cheio ou erros | E-mail enviado pelo sistema | Aviso na tela; e-mail quando houver internet |
+
+Um monitor externo não alcança um servidor numa rede local, e o servidor local é desligado fora do expediente; por isso
+ele não é monitorado de fora. Opções de monitor para a VPS: serviço gratuito (UptimeRobot, Healthchecks.io) ou Uptime
+Kuma em **outra** máquina. Prometheus e Grafana são mais do que este porte precisa.
 
 
 ## Perfis de Configuração
 
 | Perfil | Uso | Banco |
 |---|---|---|
-| `dev` | desenvolvimento local | PostgreSQL via Docker Compose (o Spring Boot pode subir sozinho com `spring-boot-docker-compose`) |
+| `dev` | desenvolvimento local | PostgreSQL em Docker (ver [GUIA_DEV.md](GUIA_DEV.md); `docker-compose.yml` a criar) |
 | `test` | testes automatizados | Testcontainers |
 | `prod` | produção | variáveis de ambiente |

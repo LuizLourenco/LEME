@@ -3,14 +3,14 @@
 Contexto curto para quem chega ao projeto (pessoas ou assistentes de IA). Detalhes ficam nos outros documentos; aqui
 só o essencial e o estado atual. **Atualize ao fechar uma decisão ou terminar uma etapa.**
 
-_Última atualização: 2026-12-26_
+_Última atualização: 2026-12-28_
 
 ## Em uma frase
 ERP aberto (AGPL-3.0) para livrarias de casas espíritas: catálogo com autoria espiritual/mediúnica, estoque,
 consignação, PDV e caixa. Piloto no Amazonas.
 
 ## Estado atual
-- Projeto Spring Boot recém-criado: só `LemeApplication` e o teste `contextLoads` (que falha por falta de banco).
+- Projeto Spring Boot recém-criado: só `LemeApplication` e o teste `contextLoads` (deve falhar por falta de banco).
 - Documentação de produto, arquitetura, modelagem, segurança e testes escrita em `docs/`, com decisões em aberto
   marcadas com `⚠️ A definir`.
 - Nenhuma migração, entidade ou tela ainda.
@@ -25,12 +25,8 @@ consignação, PDV e caixa. Piloto no Amazonas.
 - Decisões de arquitetura registradas em [DECISIONS.md](DECISIONS.md).
 
 ## Decisões em aberto mais importantes
-1. Autocadastro × convite de usuários (recomendado: convite) — [SECURITY.md](SECURITY.md)
-2. Obrigação de documento fiscal (NFC-e) — consultar contador — [PRD.md](PRD.md)
-3. Onde roda o piloto e quem mantém — ADR-006
-4. Tailwind × Bootstrap; Alpine.js com ou sem htmx — ADR-004, ADR-002
-5. Regra de baixa entre estoque próprio e consignado — [DESIGN.md](DESIGN.md)
-6. Venda sem saldo: bloquear ou permitir com alerta — [DESIGN.md](DESIGN.md)
+Não há decisão pendente. O contador orientou que o piloto pode usar o PDV Não Fiscal (livro sem imposto), e o
+modelo de aviso de privacidade foi aprovado. Próximo passo: Fase 0 do [TASKS](../TASKS.md).
 
 ## Histórico
 - 2026-12-14: projeto criado (Spring Initializr), README e PRD iniciais.
@@ -38,3 +34,14 @@ consignação, PDV e caixa. Piloto no Amazonas.
 - 2026-12-26: propostas de evolução em [PROPOSTAS.md](PROPOSTAS.md), aguardando aprovação; público-alvo passa a ser
   só instituições; "Localização" entra nos cadastros auxiliares.
 - 2026-12-26: P01 a P10 aprovadas (P01–P04 no MVP, P05–P10 na versão 1.1).
+- 2026-12-28: decididos Obra × Livro, temas, entrada por XML de NF-e, doações no MVP, pagamentos múltiplos, Cliente
+  Balcão, preferências (saldo negativo, ordem de baixa, validade de reserva, permissões), perfil Caixa e paleta.
+- 2026-12-28: ADR-004 a ADR-008 aceitas.
+- 2026-12-28: piloto em VPS, desenvolvimento local, manutenção pelo desenvolvedor do projeto; criado o GUIA_DEV.md.
+- 2026-12-28: decididos descontos, cancelamento, revistas e jornais, consignação no MVP, tons de cor, PDV Fiscal e Não
+  Fiscal, DPO, alertas, importação com planilha modelo, ADR-012, 2FA opcional e retenção de reservas.
+- 2026-12-28: histórico de cadastros e preços, backup e restauração (ADR-014), PDV Fiscal após o MVP, CPF opcional na
+  nota; monitoramento proposto (ADR-013).
+- 2026-12-28: aprovados o monitoramento (ADR-013) e as metas não funcionais; NFC-e confirmada como requisito legal,
+  logo após o MVP.
+- 2026-12-28: contador orientou piloto com PDV Não Fiscal; LGPD (encarregado e aviso) aprovada.

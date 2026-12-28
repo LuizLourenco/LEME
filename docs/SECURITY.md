@@ -30,20 +30,22 @@ numa livraria de casa espírita não são ataques sofisticados, e sim:
 - **Primeiro acesso:** o administrador inicial é criado na instalação com senha definida por variável de ambiente ou
   gerada e exibida uma vez no log; troca obrigatória no primeiro login.
 
-> ⚠️ **A definir:**
-> - Autocadastro aberto ou convite pelo administrador. **Recomendado: convite** (o administrador cria o usuário e
->   ele define a senha no primeiro acesso). Autocadastro aberto permitiria a qualquer pessoa criar acesso a um
->   sistema financeiro.
-> - Recuperação de senha por e-mail (exige SMTP e token de uso único com validade curta) ou só redefinição pelo
->   administrador. Sugestão para o MVP: só pelo administrador.
-> - Autenticação em dois fatores para `ADMIN`: desejável após o MVP.
+- **Sem autocadastro:** o administrador cria o usuário com uma senha temporária, entregue em mãos; a troca é
+  obrigatória no primeiro acesso (sem envio de e-mail no MVP).
+- **Senha esquecida:** no MVP, redefinição só pelo administrador (ADR-005).
+
+- **Segundo fator (opcional, preferência `2fa_admin`):** para `ADMIN`, só quando o sistema estiver na web (VPS). Código
+  TOTP de aplicativo autenticador, com códigos de recuperação; sem SMS.
+- **Rede local de evento:** o cookie `Secure` exige HTTPS; usar o proxy com certificado local.
 
 ## 3. Autorização
 
-- Perfis `ADMIN`, `COORDENADOR`, `VOLUNTARIO`; matriz de permissões em [DESIGN.md](DESIGN.md#26-usuários).
+- Perfis `ADMIN`, `COORDENADOR`, `CAIXA`, `VOLUNTARIO`; permissões configuráveis (ADR-011), matriz de permissões em [DESIGN.md](DESIGN.md#26-usuários).
 - Toda rota exige autenticação, exceto `/login`, recursos estáticos e `/actuator/health`.
 - Regras por URL no `SecurityFilterChain` **e** por método nos services sensíveis (`@PreAuthorize`), para que a regra
-  não dependa só da rota.
+  não dependa só da rota. As regras verificam a **permissão**, não o nome do perfil.
+- `ADMIN` é imutável; gerenciar usuários e definir permissões não podem ser concedidos a outro perfil. Mudança de
+  permissão ou preferência é registrada em log e vale já na próxima requisição.
 - Negar por padrão: rota nova sem regra explícita exige pelo menos autenticação.
 - Operações sensíveis (cancelar venda, ajuste de inventário, sangria) registram quem executou.
 
@@ -60,24 +62,27 @@ numa livraria de casa espírita não são ataques sofisticados, e sim:
 | Componentes vulneráveis | Dependabot no GitHub; atualizar o Spring Boot a cada versão de correção |
 | Configuração insegura | Actuator só com `health` público; cabeçalhos de segurança do Spring Security (CSP, `X-Content-Type-Options`, `X-Frame-Options`) |
 
-> ⚠️ **A definir:** política CSP (Content-Security-Policy). Alpine.js na versão padrão usa `eval`; com CSP estrita
-> é preciso o build `@alpinejs/csp`. Decidir junto com a forma de servir o Alpine (ver [ARCHITECTURE.md](ARCHITECTURE.md)).
+**CSP:** estrita, sem `unsafe-eval`. Alpine.js no build `@alpinejs/csp` e htmx com `allowEval: false`, ambos servidos
+pelo próprio sistema (ADR-012).
 
 **Recursos aprovados com cuidado próprio**
 - Importação CSV: limite de tamanho, validação linha a linha no servidor.
+- XML de NF-e: parser com DTD e entidades externas **desligadas** (XXE), limite de tamanho, validações de
+  [DESIGN.md](DESIGN.md#entrada-por-xml-de-nf-e-no-mvp). O XML traz e-mails e telefones: guardar só os campos
+  mapeados, não o arquivo, e **nunca commitar uma nota real** (usar XML fictício nos testes).
 - Exportação CSV: prefixar com `'` células que começam com `=`, `+`, `-` ou `@` (injeção de fórmula em planilha).
 - Consulta por ISBN: URL fixa, só o ISBN validado é enviado, resposta tratada como dado não confiável.
 - Chave PIX: alteração restrita ao `ADMIN` e registrada em log.
-- Reserva: coletar só nome e um contato; apagar os dados após atender ou cancelar
-  (⚠️ **A definir:** prazo de retenção).
+- Reserva: coletar só nome e um contato; apagar os dados `reserva_retencao_dias`
+  (padrão 10) depois de atender, cancelar ou expirar.
 
 ## 5. Segredos e Configuração
 
 - Nenhum segredo no repositório. Configuração por variáveis de ambiente; modelo em `.env.example` (sem valores reais).
 - `.env` está no `.gitignore`.
 - Senha do banco diferente por ambiente; usuário do banco da aplicação sem permissão de superusuário.
-- ⚠️ **A definir:** o Flyway roda com o mesmo usuário da aplicação ou com um usuário de migração separado.
-  Sugestão: mesmo usuário no MVP, dono apenas do esquema da aplicação.
+- O Flyway usa o mesmo usuário da aplicação, dono apenas do esquema dela.
+- Credenciais de e-mail (SMTP) só em variáveis de ambiente.
 
 ## 6. Privacidade (LGPD)
 
@@ -90,16 +95,26 @@ numa livraria de casa espírita não são ataques sofisticados, e sim:
 - Coletar o mínimo necessário (não pedir CPF, endereço ou telefone de voluntário sem necessidade).
 - Voluntário desligado: conta desativada; o nome permanece vinculado às operações pela necessidade de auditoria.
 
-> ⚠️ **A definir com a diretoria:** quem é o **controlador** dos dados (a instituição) e o **encarregado** (contato
-> para pedidos dos titulares); texto curto de aviso de privacidade na tela de login.
+**Encarregado (DPO) e aviso de privacidade.** Nas preferências, a instituição informa nome, e-mail e telefone do
+encarregado; o sistema os mostra no aviso de privacidade ligado à tela de login. A LGPD (art. 41) pede identidade e
+contato divulgados; a Resolução CD/ANPD nº 2/2022 pode dispensar a indicação para agentes de pequeno porte, mas exige
+ao menos um canal de contato. A instituição informa o encarregado nas preferências.
+
+> ⚠️ **Atenção:** vínculo com organização religiosa é **dado sensível** (art. 5º, II). Os cadastros de usuários de uma
+> casa espírita podem revelar isso: acesso restrito, sem exportar a lista de usuários.
+
+Modelo do aviso (**aprovado**; os campos são preenchidos na instalação):
+
+> A [instituição], CNPJ [número], trata seu nome, login e o registro das operações que você faz no LEME para controlar o
+> acesso e prestar contas. Dúvidas e pedidos sobre seus dados: [nome do encarregado], [e-mail], [telefone].
 
 ## 7. Auditoria
 
 - Colunas `criado_por`, `criado_em`, `atualizado_por`, `atualizado_em` em todas as tabelas (Spring Data Auditing).
 - Vendas, movimentos de estoque e de caixa são imutáveis (ver [DESIGN.md](DESIGN.md)).
 - Log de segurança: login com sucesso e com falha, bloqueio, troca de senha, mudança de perfil.
-- ⚠️ **A definir:** histórico de alterações de cadastro (quem mudou o preço do livro e quando). Opção pronta:
-  Hibernate Envers. Sugestão: só para `livro` e `usuario` no MVP.
+- Histórico consultável de operações (estoque, caixa, vendas) e de alterações de cadastros e preços com Hibernate
+  Envers (ver [DESIGN.md](DESIGN.md#26-usuários)). Senha e dados de reserva ficam fora do histórico.
 
 ## 8. Infraestrutura e Backup
 
@@ -109,8 +124,12 @@ numa livraria de casa espírita não são ataques sofisticados, e sim:
   4 semanais, 12 mensais.
 - **Teste de restauração mensal**: backup não testado não é backup.
 - Atualização de segurança do sistema operacional e da imagem Docker pelo menos mensal.
+- **Backup e restauração pela interface:** só `ADMIN`; arquivo criptografado (contém dados pessoais), upload tratado
+  como não confiável e restaurado só se gerado pelo próprio LEME; toda operação vai para o log.
+- **Alertas** por e-mail para o endereço das preferências (falha de backup e erros graves). Queda do sistema precisa de
+  um **monitor externo** ([ARCHITECTURE.md](ARCHITECTURE.md#observabilidade)): um sistema fora do ar não envia e-mail.
 
 ## 9. Relato de Vulnerabilidades
 
-> ⚠️ **A definir:** canal para relatar falhas de segurança sem expô-las publicamente (e-mail do projeto ou
-> "Private vulnerability reporting" do GitHub). Recomenda-se ativar o recurso do GitHub e citar neste arquivo.
+Usar o **Private vulnerability reporting** do GitHub (aba *Security* do repositório). Não abrir issue pública para
+falhas de segurança.

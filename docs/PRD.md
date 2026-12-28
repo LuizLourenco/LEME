@@ -22,7 +22,7 @@ consignações), o que gera falhas de estoque e dificuldade na prestação de co
 ### Personas (sugeridas)
 | Persona | Quem é | O que precisa |
 |---|---|---|
-| **Voluntário de balcão** | Trabalha 1 a 2 vezes por semana, pouca familiaridade com sistemas | Vender rápido, achar o livro pelo título ou código de barras, fechar o caixa sem erro |
+| **Voluntário de balcão** (perfil Caixa) | Trabalha 1 a 2 vezes por semana, pouca familiaridade com sistemas | Vender rápido, achar o livro pelo título ou código de barras, fechar o caixa sem erro |
 | **Coordenador da livraria** | Responsável pelo estoque e pelas compras | Cadastrar obras, registrar entradas, ver o que repor, acertar consignações |
 | **Tesoureiro / diretoria** | Presta contas à instituição | Relatórios de vendas e caixa confiáveis, histórico auditável |
 | **Administrador do sistema** | Pessoa técnica da casa ou da federação | Gerenciar usuários e perfis, fazer backup |
@@ -57,7 +57,7 @@ estruturados para apoiar a sustentabilidade financeira da instituição.
 
 ## MVP
 
-- Cadastro e login de voluntários
+- Criação de usuários pelo administrador e login
 - Painel principal (Dashboard)
 - Cadastrar obras no catálogo espírita
 - Editar e consultar livros
@@ -69,41 +69,38 @@ estruturados para apoiar a sustentabilidade financeira da instituição.
 - Importar acervo e saldo inicial por planilha CSV
 - Mostrar QR Code PIX no PDV (conferência manual do recebimento)
 - Exportar relatórios em CSV e versão para impressão
+- Separar Obra (texto) de Livro (edição)
+- Dar entrada de estoque por XML de NF-e
+- Registrar doações recebidas e distribuídas
+- Pagar uma venda com várias formas ou vários cartões
+- Ajustar preferências: saldo negativo, ordem de baixa, permissões, contatos (LGPD e alertas)
+- Vender revistas e jornais, além de livros
+- Aplicar desconto até o máximo do item; acima disso, com autorização
+- Importar cadastro e estoque de implantação por uma planilha modelo fornecida pelo sistema
+- PDV Não Fiscal
+- Backup e restauração pela própria interface
+- Histórico de alterações de cadastros e preços
 
 
-## Versão 1.1
+**Regras decididas**
+- Sem autocadastro: o primeiro administrador é criado na instalação; os demais usuários são criados por ele (ADR-005).
+- Uma instituição por instalação (ADR-007).
+- Pagamento em dinheiro, PIX, débito e crédito, combináveis. O sistema só **registra**; não integra com adquirente.
+- **Descontos:** cada item tem um desconto máximo; acima dele, só com autorização de Coordenador ou Admin.
+- **Cancelamento:** no MVP, só a venda inteira, respeitando o Código de Defesa do Consumidor (abaixo).
+- **Itens vendidos:** livros, revistas e jornais. Marcadores não.
+- **Consignação:** o MVP já registra o saldo consignado e, por padrão, vende o consignado primeiro.
+- **Eventos sem internet:** servidor local numa rede montada no evento, sem PDV offline no navegador.
 
-- Consignação completa: remessa, saldo por consignante, acerto e devolução
-- Inventário com leitor de código de barras e relatório de divergências
-- Estoque mínimo com alerta e lista de reposição por fornecedor
-- Etiquetas com preço, código de barras e localização
-- Relatórios por autor espiritual, médium, tema e curva ABC
-- Reserva e encomenda de livro para um cliente
-
-> ⚠️ **A definir antes de começar o código:**
-> 1. **Cadastro de conta.** Autocadastro aberto é arriscado num sistema que movimenta dinheiro. Prática de mercado:
->    o administrador convida ou cria o usuário, que define a própria senha no primeiro acesso. Sugestão: o primeiro
->    usuário (administrador) é criado na instalação; os demais, pelo administrador.
-> 2. **Uma instituição por instalação ou várias?** Uma federação pode querer atender vários centros numa só instalação
->    (multi-inquilino). Isso muda o modelo de dados inteiro. Sugestão para o MVP: **uma instituição por instalação**,
->    deixando multi-inquilino como evolução (ver [DECISIONS.md](DECISIONS.md), ADR-007).
-> 3. **Formas de pagamento.** Quais o PDV registra? Sugestão: dinheiro, PIX e cartão (débito/crédito em maquininha
->    externa). O sistema só **registra** a forma; não integra com adquirente no MVP.
-> 4. **Descontos.** Há desconto para trabalhadores da casa, campanhas ou eventos? Quem pode autorizar?
-> 5. **Cancelamento e devolução de venda.** Prática de mercado: venda finalizada nunca é apagada; é estornada,
->    com motivo e usuário registrados, e o estoque volta.
-> 6. **Venda em eventos sem internet.** O README cita seminários. Se o local não tiver internet, o PDV precisa
->    funcionar offline, o que é bem mais complexo. Sugestão: MVP só on-line (pode rodar num notebook na rede local)
->    e offline como evolução.
-> 7. **Itens que não são livros** (revistas, DVDs, marcadores, cartões). Se a livraria vende, o catálogo precisa de
->    um tipo de item genérico. Sugestão: prever `tipo` no item vendável desde o início.
+Além disso: o **PDV Fiscal vem depois do MVP**, com parecer do contador, e as vendas de evento voltam ao sistema
+principal por **backup e restauração** ([DESIGN.md](DESIGN.md#28-backup-e-restauração-no-mvp)).
 
 
 ## Requisitos Não Funcionais
 
-> ⚠️ **A definir / validar:** a seção não existia. Valores sugeridos com base em sistemas de PDV pequenos:
+Metas aprovadas em 2026-12-28.
 
-| Requisito | Meta sugerida |
+| Requisito | Meta |
 |---|---|
 | Usabilidade | Um voluntário novo conclui uma venda sem treinamento formal em até 5 minutos de orientação |
 | Desempenho | Busca de livro no PDV responde em menos de 1 s com até 20 mil títulos |
@@ -118,28 +115,57 @@ estruturados para apoiar a sustentabilidade financeira da instituição.
 
 ## Questões Fiscais e Legais
 
-> ⚠️ **A definir com um contador da instituição (bloqueia o PDV em produção, não o desenvolvimento):**
-> - Livros têm **imunidade tributária** (Constituição, art. 150, VI, "d"), mas isso **não dispensa automaticamente**
->   a emissão de documento fiscal. A obrigação de emitir NFC-e/NF-e depende do enquadramento da instituição e
->   da legislação estadual (SEFAZ-AM no piloto).
-> - Se houver obrigação, o LEME precisa integrar com um emissor de NFC-e. Isso é um módulo grande; recomenda-se
->   integrar com um serviço emissor pronto em vez de implementar a comunicação com a SEFAZ.
-> - Até a decisão, o comprovante do PDV deve dizer **"documento sem valor fiscal"**.
+O PDV terá **duas versões de interface**, escolhidas nas preferências:
+
+| Versão | Comprovante | Fase |
+|---|---|---|
+| **PDV Não Fiscal** | Recibo com "documento sem valor fiscal" | MVP |
+| **PDV Fiscal** | NFC-e emitida por um serviço emissor, com CPF opcional | Depois do MVP |
+
+**A emissão de NFC-e é requisito legal (decidido):** o PDV Fiscal será implementado logo depois do MVP.
+
+**Piloto com o PDV Não Fiscal (decidido):** conforme orientação do contador, como o livro não tem imposto, o piloto
+pode funcionar com o PDV Não Fiscal até o PDV Fiscal ficar pronto. Recomenda-se guardar essa orientação por escrito,
+indicando se vale também para revistas e jornais.
+
+Pontos para o PDV Fiscal:
+- Livros, jornais e periódicos têm **imunidade tributária** (Constituição, art. 150, VI, "d"), mas isso **não
+  dispensa** o documento fiscal. Confirmar o enquadramento da instituição na SEFAZ-AM.
+- O PDV Fiscal exige credenciamento, certificado digital e um serviço emissor (não implementar a comunicação com a
+  SEFAZ). O cancelamento de NFC-e tem prazo curto definido pela SEFAZ.
+
+### Código de Defesa do Consumidor (Lei 8.078/1990)
+
+> Resumo para orientar o desenvolvimento; **confirmar no [texto oficial](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm)**
+> e, se houver dúvida, com um advogado.
+
+- **Arrependimento (art. 49):** 7 dias para compras fora do estabelecimento (internet, telefone, domicílio). Na venda de
+  balcão não há troca obrigatória por arrependimento; a casa pode oferecer por liberalidade.
+- **Defeito (art. 18):** o fornecedor tem até 30 dias para resolver; depois, o cliente escolhe troca, devolução do valor
+  ou abatimento.
+- **Prazo para reclamar (art. 26):** 90 dias para produtos duráveis e 30 para não duráveis.
+
+No sistema, sem devolução parcial no MVP:
+- **Troca de exemplar defeituoso** pelo mesmo título: registrar `PERDA_AVARIA` de 1 exemplar, citando a venda.
+- **Devolução do dinheiro** de um item: cancelar a venda inteira e registrar nova venda com os itens que ficaram; o
+  exemplar defeituoso é baixado como `PERDA_AVARIA`.
+- O recibo mostra número e data da venda.
 
 
 ## Fora do Escopo
 
 - Loja online
-- Emissão de documento fiscal (até a definição acima)
+- Emissão de documento fiscal no MVP (PDV Fiscal vem depois)
 - Integração com adquirentes de cartão e conciliação bancária
-- PDV offline
+- PDV offline no navegador (eventos usam servidor local)
+- Devolução parcial de venda no MVP
 - Contabilidade completa (plano de contas, DRE); o LEME gera dados para a prestação de contas, não substitui o contador
 
 
 ## Critérios de Sucesso
 
 O usuário deve ser capaz de:
-1. Criar uma conta (ou ser convidado; ver item 1 de "A definir")
+1. Ser convidado pelo administrador e definir a senha
 2. Fazer login
 3. Cadastrar uma obra no catálogo espírita
 4. Consultar e editar dados de um livro
@@ -156,8 +182,9 @@ O usuário deve ser capaz de:
 
 
 ## Possíveis Evoluções (sem decisão, ver [PROPOSTAS.md](PROPOSTAS.md))
-- PDV offline para eventos
-- Emissão de NFC-e por serviço emissor
+- Vendas para clientes específicos (ex.: outras casas espíritas), em funcionalidade própria
+- PDV offline no navegador
+- PDV Fiscal (NFC-e), depois do MVP
 - Catálogo público para consulta de disponibilidade
 - Clube do livro espírita
 - Múltiplas instituições por instalação (federações)

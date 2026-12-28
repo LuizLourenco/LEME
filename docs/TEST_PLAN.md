@@ -13,7 +13,7 @@ a ponta cobrindo os critérios de sucesso do [PRD](PRD.md).
 | Repositório | Consultas, restrições do banco, migrações Flyway | `@DataJpaTest` + Testcontainers (PostgreSQL) | Sempre |
 | Web | Rotas, validação de formulário, permissões por perfil, CSRF | `@WebMvcTest` + `spring-security-test` | Sempre |
 | Integração | Fluxos completos com Spring inteiro e banco real (venda → estoque → caixa) | `@SpringBootTest` + Testcontainers | Sempre (`./mvnw verify`) |
-| Ponta a ponta | Os 8 critérios de sucesso no navegador | Playwright for Java | ⚠️ A definir: no CI ou só antes de versão |
+| Ponta a ponta | Os 8 critérios de sucesso no navegador | Playwright for Java | Antes de cada versão |
 | Arquitetura | Dependências entre módulos (sem ciclos, sem acesso a repositório de outro módulo) | Spring Modulith ou ArchUnit | Sempre |
 | Manual / aceitação | Usabilidade com voluntários reais | Roteiro (seção 5) | Antes de cada versão do piloto |
 
@@ -33,14 +33,14 @@ a ponta cobrindo os critérios de sucesso do [PRD](PRD.md).
 
 - `./mvnw verify` verde é condição para merge (GitHub Actions em todo Pull Request).
 - Cobertura: **sem meta numérica global**; exigir testes para toda regra de negócio de dinheiro e estoque e para
-  toda regra de permissão. ⚠️ **A definir:** medir cobertura com JaCoCo só como informação.
+  toda regra de permissão. JaCoCo mede a cobertura só como informação.
 - Bug corrigido ganha um teste que o reproduz.
 - Testes independentes da ordem e da data/hora atual (injetar `Clock` nos services que usam horário).
 
 ## 4. Casos de Teste Prioritários
 
 ### Catálogo
-- [ ] Cadastra livro com título, editora e preço; rejeita sem esses campos
+- [ ] Cadastra livro com obra, título, editora e preço de capa; rejeita sem esses campos
 - [ ] Valida ISBN-10 e ISBN-13 (dígito verificador) e converte ISBN-10 para ISBN-13
 - [ ] Rejeita ISBN duplicado
 - [ ] Livro com autor espiritual e médium aparece na busca pelos dois nomes
@@ -72,7 +72,7 @@ a ponta cobrindo os critérios de sucesso do [PRD](PRD.md).
 
 ### Segurança
 - [ ] Toda rota (exceto login, estáticos e health) redireciona para o login sem autenticação
-- [ ] Cada perfil acessa só o permitido pela matriz de [DESIGN.md](DESIGN.md#26-usuários)
+- [ ] Cada perfil acessa só o permitido pela matriz de [DESIGN.md](DESIGN.md#26-usuários), inclusive após mudar as permissões
 - [ ] Formulário sem token CSRF é rejeitado
 - [ ] Bloqueio após 5 tentativas de login inválidas
 - [ ] Senha gravada com hash (nunca em texto)
@@ -90,9 +90,35 @@ a ponta cobrindo os critérios de sucesso do [PRD](PRD.md).
 
 Os casos das propostas P05 a P10 são escritos ao iniciar a versão 1.1.
 
+### Decisões de 2026-12-28
+- [ ] Duas edições da mesma obra somam no relatório por obra
+- [ ] XML de NF-e fictício gera rascunho com fornecedor, itens, número da nota e modalidade sugerida
+- [ ] XML repetido, de outro destinatário, não autorizado ou com DTD/entidade externa é recusado
+- [ ] Item de XML sem livro correspondente impede a confirmação até o cadastro
+- [ ] Doação recebida entra com custo zero; doação distribuída baixa o estoque
+- [ ] Venda paga com dinheiro + 2 cartões fecha o total; troco só sobre o dinheiro
+- [ ] Venda sem saldo é bloqueada ou aceita conforme a preferência
+- [ ] Toda venda do PDV usa o Cliente Balcão, que não pode ser excluído
+- [ ] Permissões do `ADMIN` não podem ser alteradas; outro perfil não recebe gestão de usuários ou permissões
+- [ ] (versão 1.1) Reserva expira pela validade; `CONSIGNADO_PRIMEIRO` e `PEPS` baixam o estoque certo
+
+- [ ] Desconto até o máximo passa; acima exige autorização válida e grava quem autorizou
+- [ ] Cancelar venda de sessão fechada não altera a sessão e lança `ESTORNO_VENDA` na aberta
+- [ ] Revista e jornal são cadastrados sem obra e editora; ISSN inválido é recusado; números diferentes podem repetir
+  ISSN e código de barras
+- [ ] A planilha modelo, preenchida, importa sem erro
+- [ ] Com `2fa_admin` ligado, `ADMIN` não entra sem o código
+- [ ] Dados de reserva são apagados após o prazo de retenção
+
+- [ ] Mudar preço registra usuário, valor anterior e novo; senha e dados de reserva não aparecem no histórico
+- [ ] Backup restaurado num banco vazio reproduz saldos e vendas; só `ADMIN` acessa
+- [ ] Restauração de arquivo inválido ou de versão mais nova é recusada sem alterar os dados
+- [ ] Modo somente leitura bloqueia vendas, entradas e cadastros
+- [ ] (PDV Fiscal) CPF informado vai só para a nota
+
 ## 5. Roteiro de Aceitação (critérios de sucesso do PRD)
 
-Executar com um voluntário da livraria piloto, sem ajuda, cronometrando:
+Executar com um voluntário da livraria piloto (com perfil `COORDENADOR`, pois o roteiro cadastra livros), sem ajuda, cronometrando:
 
 1. Entrar com o usuário recebido do administrador e definir a senha
 2. Cadastrar uma obra (ex.: *Nosso Lar*, autor espiritual André Luiz, médium Francisco Cândido Xavier)
@@ -109,5 +135,5 @@ Registrar: tempo por etapa, dúvidas, erros cometidos e sugestões. Meta: conclu
 
 - Migração de dados de exemplo só no perfil `dev` (ex.: `db/dev-data/`, carregada por Flyway com `locations`
   por perfil): editoras, temas e 20 livros espíritas conhecidos.
-- ⚠️ **A definir:** importar a planilha atual da livraria piloto como carga inicial. Isso também é um bom teste
-  da modelagem (casos reais de autoria e consignação).
+- Passar os dados atuais da livraria piloto para a [planilha modelo](modelos/importacao_itens.csv) e importá-los. Isso
+  também testa a modelagem (casos reais de autoria e consignação).

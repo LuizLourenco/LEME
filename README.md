@@ -23,24 +23,28 @@ trabalhadores voluntários e às particularidades do livro espírita.
 
 ## 🛠️ Tecnologias Utilizadas
 
-*(Preencha abaixo conforme o desenvolvimento do projeto)*
+* **Frontend:** Thymeleaf, Alpine.js e Tailwind CSS
+* **Backend:** Java 25 e Spring Boot
+* **Banco de Dados:** PostgreSQL
 
-* **Frontend:** [Thymeleaf com Alpine.js]
-* **Backend:** [Java SpringBoot]
-* **Banco de Dados:** [PostgreSQL]
+
+## 🖥️ Ambientes e Manutenção
+
+| Ambiente | Onde roda | Uso |
+|---|---|---|
+| **Desenvolvimento** | Máquina local | Desenvolver e testar |
+| **Piloto** | VPS, com Docker Compose | Uso real pela livraria |
+
+**Responsável pela manutenção:** o desenvolvedor do projeto. Outros contribuidores poderão se juntar no futuro.
 
 
 ## 🚀 Como Executar o Projeto
 
-*(Em construção — o passo a passo de instalação e configuração será adicionado em breve).*
+O projeto está no início do desenvolvimento. O passo a passo para preparar o ambiente está no
+[Guia do Desenvolvedor](docs/GUIA_DEV.md).
 
 ```bash
-# Clone o repositório
 git clone git@github.com:LuizLourenco/LEME.git
-ou 
-
-# Acesse a pasta do projeto
-cd leme
 ```
 
 
@@ -58,5 +62,5 @@ trabalhador(a) de livraria espírita com ideias e sugestões de melhoria, sua co
 
 ## 📄 Licença
 
-Este projeto está sob a licença **AGPL-3.0]**. Consulte o arquivo `LICENSE` para mais detalhes.  [LICENSE]
+Este projeto está sob a licença **AGPL-3.0**. Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
 
